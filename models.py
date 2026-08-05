@@ -84,6 +84,7 @@ class CycleSummary:
     pending_confirmation: int = 0
     skipped: int = 0
     errors: list[str] = field(default_factory=list)
+    classified_messages: list[tuple[str, str, str, int, str]] = field(default_factory=list)
 
     def to_panel(self) -> Panel:
         table = Table.grid(padding=(0, 2))
@@ -96,3 +97,15 @@ class CycleSummary:
         if self.errors:
             table.add_row("Errors", "\n".join(self.errors[:5]))
         return Panel(table, title="Email Agent Cycle", border_style="green")
+
+    def to_table(self) -> Table:
+        table = Table(title="Email Classification Summary", show_lines=True)
+        table.add_column("Subject", style="bold", overflow="fold")
+        table.add_column("From", style="magenta", overflow="fold")
+        table.add_column("Category", style="green")
+        table.add_column("Priority", justify="center")
+        table.add_column("Risk", justify="center")
+
+        for subject, sender, category, priority, risk in self.classified_messages:
+            table.add_row(subject or "(no subject)", sender or "(unknown)", category.title(), str(priority), risk.title())
+        return table

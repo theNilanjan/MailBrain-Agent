@@ -54,10 +54,72 @@ class LLMEmailClassifier:
 
     def _keyword_classify(self, message: EmailMessage) -> ClassificationResult:
         text = f"{message.sender} {message.subject} {message.body}".lower()
-        spam_hit = any(keyword in text for keyword in self.settings.spam_keywords)
-        urgent_hit = any(word in text for word in ["urgent", "asap", "immediately", "deadline", "critical"])
-        meeting_hit = any(word in text for word in ["meeting", "calendar", "schedule", "call", "zoom"])
-        work_hit = any(word in text for word in ["project", "client", "invoice", "deadline", "report", "proposal"])
+        settings_spam_keywords = [keyword.lower() for keyword in self.settings.spam_keywords]
+        spam_keywords = settings_spam_keywords + [
+            "lottery",
+            "crypto giveaway",
+            "wire transfer",
+            "urgent inheritance",
+            "promotion",
+            "sale",
+            "discount",
+            "offer",
+            "deal",
+            "free trial",
+            "buy now",
+            "unsubscribe",
+            "limited time",
+            "congratulations",
+            "winner",
+            "claim your prize",
+        ]
+        spam_hit = any(keyword in text for keyword in spam_keywords)
+        urgent_hit = any(word in text for word in [
+            "urgent",
+            "asap",
+            "immediately",
+            "deadline",
+            "critical",
+            "important",
+            "alert",
+            "due today",
+            "final notice",
+            "payment overdue",
+        ])
+        meeting_hit = any(word in text for word in ["meeting", "calendar", "schedule", "call", "zoom", "conference", "appointment"])
+        work_hit = any(word in text for word in [
+            "project",
+            "client",
+            "invoice",
+            "deadline",
+            "report",
+            "proposal",
+            "review",
+            "status",
+            "deliverable",
+            "contract",
+            "budget",
+            "presentation",
+            "team",
+            "task",
+            "update",
+            "requirements",
+        ])
+        personal_hit = any(word in text for word in [
+            "family",
+            "dinner",
+            "birthday",
+            "wedding",
+            "holiday",
+            "party",
+            "vacation",
+            "mom",
+            "dad",
+            "friend",
+            "love",
+            "congrats",
+            "anniversary",
+        ])
 
         if spam_hit:
             category = EmailCategory.SPAM
@@ -74,7 +136,7 @@ class LLMEmailClassifier:
             score = 7
             risk = "low"
             needs_reply = True
-        elif "family" in text or "dinner" in text or "birthday" in text:
+        elif personal_hit:
             category = EmailCategory.PERSONAL
             score = 5
             risk = "low"
@@ -93,7 +155,10 @@ class LLMEmailClassifier:
             risk_level=risk,
             needs_reply=needs_reply,
             needs_scheduling=meeting_hit,
-            reasoning="OpenAI API unavailable or fallback selected; used local keyword policy.",
+            reasoning=(
+                "OpenAI API unavailable or fallback selected; used local keyword policy "
+                "with extended spam, urgent, work, and personal keyword detection."
+            ),
         )
 
 

@@ -87,6 +87,9 @@ class EmailAutomationAgent:
             summary.processed += 1
             try:
                 classification = self.classifier.classify(message)
+                summary.classified_messages.append(
+                    (message.subject, message.sender, classification.category.value, classification.priority_score, classification.risk_level)
+                )
                 decision = self.decision_agent.decide(classification)
                 self.db.save_email(message, classification)
 

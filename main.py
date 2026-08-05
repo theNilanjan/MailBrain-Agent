@@ -44,6 +44,8 @@ def main() -> None:
     if args.once:
         summary = agent.run_once()
         console.print(summary.to_panel())
+        if summary.classified_messages:
+            console.print(summary.to_table())
         return
 
     console.print("[bold green]Agent loop started.[/] Press Ctrl+C to stop.")
